@@ -180,28 +180,32 @@ A Stream pipeline describes operations on a data source. A stream does not store
 Example — \`map\` vs \`flatMap\`:
 
 \`\`\`java
-List<List<Integer>> nested = List.of(
-    List.of(1, 2),
-    List.of(3, 4)
+List<List<Integer>> nested = Arrays.asList(
+    Arrays.asList(1, 2),
+    Arrays.asList(3, 4)
 );
 
 List<List<Integer>> unchangedShape =
-    nested.stream().map(list -> list).toList();
+    nested.stream()
+          .map(list -> list)
+          .collect(Collectors.toList());
 
 List<Integer> flattened =
     nested.stream()
           .flatMap(List::stream)
-          .toList(); // [1, 2, 3, 4]
+          .collect(Collectors.toList()); // [1, 2, 3, 4]
+
+// Java 8 imports: java.util.Arrays; java.util.stream.Collectors
 \`\`\`
 
 Example — filter, sort, transform:
 
 \`\`\`java
-List<Integer> result = List.of(2, 8, 4, 1).stream()
+List<Integer> result = Arrays.asList(2, 8, 4, 1).stream()
     .filter(n -> n % 2 == 0)
     .sorted(Comparator.reverseOrder())
     .map(n -> n * 10)
-    .toList();
+    .collect(Collectors.toList());
 
 // [80, 40, 20]
 \`\`\`
@@ -213,7 +217,7 @@ For a sequential stream, the pipeline generally processes one element through th
 
 ### Stream + Optional example
 \`\`\`java
-String name = List.of("Mohit", "Rahul", "Manoj", "Amit", "Raj")
+String name = Arrays.asList("Mohit", "Rahul", "Manoj", "Amit", "Raj")
     .stream()
     .filter(n -> n.startsWith("M"))
     .map(String::toUpperCase)
@@ -336,7 +340,7 @@ But this is allowed:
 
 \`\`\`java
 List<Object> objects = new ArrayList<>();
-List<String> strings = List.of("A", "B");
+List<String> strings = Arrays.asList("A", "B");
 objects.addAll(strings); // allowed by addAll(Collection<? extends E>)
 \`\`\`
 
