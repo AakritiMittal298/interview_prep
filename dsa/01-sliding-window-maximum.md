@@ -50,11 +50,19 @@ For every window:
 3. Update the maximum.
 4. Store it in the result array.
 
+### Step-by-step implementation
+
+1. Read the array length `n` and create a result array of size `n - k + 1`, because that is the number of windows.
+2. Move the window's starting index `i` from `0` through `n - k`.
+3. For each window, initialize `max` to `Integer.MIN_VALUE`.
+4. Scan its `k` elements using `j` from `i` to `i + k - 1`.
+5. Update `max` with `Math.max(max, nums[j])` for each element.
+6. Store the maximum in `result[i]`.
+7. Return the result after all windows have been processed.
+
 ### Java code
 
-```java
-class Solution {
-    public int[] maxSlidingWindow(int[] nums, int k) {
+
         int n = nums.length;
 
         if (k > n) {
@@ -124,13 +132,23 @@ PriorityQueue<int[]> pq = new PriorityQueue<>(
 );
 ```
 
+### Step-by-step implementation
+
+1. Create a result array of size `n - k + 1`.
+2. Create a max heap of pairs `{value, index}`. The comparator orders larger values first.
+3. Insert all elements of the first window into the heap.
+4. The heap top is the maximum of the first window; store its value in `result[0]`.
+5. For each subsequent index `i`, insert the incoming pair `{nums[i], i}`.
+6. Calculate the new window's starting index as `i - k + 1`.
+7. While the heap top has an index smaller than the window start, remove it with `poll()`. These entries have expired.
+8. Store the value at the heap top in the result position matching the current window start.
+9. Return the result after all windows have been processed.
+
+**Why store indices?** Values alone cannot tell whether an entry still belongs to the current window. The index lets us detect expired entries. Removal is lazy: an expired entry is removed when it reaches the heap top.
+
 ### Java code
 
-```java
-import java.util.*;
 
-class Solution {
-    public int[] maxSlidingWindow(int[] nums, int k) {
         int n = nums.length;
 
         if (k <= 0 || k > n) {
@@ -266,13 +284,21 @@ Example: deque values `[9, 7, 4]), incoming value `6`:
 - Add 6.
 - New deque values: `[9, 7, 6]`.
 
+### Step-by-step implementation
+
+1. Create a result array and an empty deque. Store **indices**, not values, in the deque.
+2. Iterate through the array with index `i`.
+3. **Remove expired indices from the front:** while `deque.peekFirst() <= i - k`, remove the front. The current window starts at `i - k + 1`.
+4. **Maintain decreasing values:** while the deque is not empty and `nums[deque.peekLast()] <= nums[i]`, remove the back. The incoming value is at least as large and is newer, so the removed index can never become a future window maximum.
+5. Add the current index at the back.
+6. Once `i >= k - 1`, the first complete window has formed. The front index points to its maximum, so store `nums[deque.peekFirst()]` at `result[i - k + 1]`.
+7. Continue until the array ends, then return the result.
+
+**Deque invariant:** Indices increase from front to back, while their corresponding values decrease from front to back. Therefore, the front always identifies the current window maximum.
+
 ### Java code
 
-```java
-import java.util.*;
 
-class Solution {
-    public int[] maxSlidingWindow(int[] nums, int k) {
         int n = nums.length;
 
         if (k <= 0 || k > n) {
