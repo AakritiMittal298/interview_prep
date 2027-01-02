@@ -50,12 +50,20 @@ Track:
 
 When only one part remains, all remaining elements must belong to that final subarray.
 
+### Step-by-step implementation
+
+1. Start recursion at index `0` with `k` parts remaining and `currentMax = 0`.
+2. If only one part remains, sum all elements from `start` to the end. This suffix must be the final subarray.
+3. Update the largest subarray sum using `Math.max(currentMax, lastSum)`.
+4. Update the global minimum answer using `Math.min(min, max)`.
+5. Otherwise, grow the current subarray one element at a time using `end`.
+6. For each possible end, update `subarraySum` and the largest sum so far.
+7. Recurse from `end + 1` with one fewer part.
+8. Stop the loop at `nums.length - parts` so every remaining part can receive at least one element.
+
 ### Java code
 
-```java
-class Solution {
 
-    int min = Integer.MAX_VALUE;
 
     public int splitArray(int[] nums, int k) {
         min = Integer.MAX_VALUE;
@@ -184,12 +192,22 @@ Meaning:
 3. `max(...)`: largest subarray sum for this particular split.
 4. `min(...)`: choose the split with the smallest largest sum.
 
+### Step-by-step implementation
+
+1. Build `prefix[]` so `prefix[i]` stores the sum of the first `i` elements.
+2. Create `dp[n + 1][k + 1]` and initialize states to `Integer.MAX_VALUE` because we are minimizing.
+3. Fill the one-part base case: `dp[i][1] = prefix[i]`.
+4. Iterate `i` from 2 to `n` to choose how many elements are included.
+5. Iterate `j` from 2 to `Math.min(i, k)` to choose the number of parts.
+6. Try every valid split point `p` from `j - 1` to `i - 1`.
+7. Calculate the final subarray sum as `prefix[i] - prefix[p]`.
+8. For that split, take the maximum of the previous `j - 1`-part result and the final subarray sum.
+9. Minimize `dp[i][j]` across all split points.
+10. Return `dp[n][k]`.
+
 ### Java code
 
-```java
-class Solution {
 
-    public int splitArray(int[] nums, int k) {
         int n = nums.length;
 
         int[] prefix = new int[n + 1];
@@ -346,12 +364,21 @@ Result:
 
 Three parts are required, so candidate 15 is valid for `k = 3`.
 
+### Step-by-step implementation
+
+1. Set `low` to the largest element and `high` to the total array sum.
+2. Binary-search this range for the smallest feasible maximum subarray sum.
+3. For each `mid`, call `canSplit(nums, k, mid)` to test whether the array can be split within that limit.
+4. In `canSplit`, begin with one part and a current sum of zero.
+5. Add each number to the current part if doing so does not exceed `maxSum`.
+6. Otherwise, start a new part with that number and increment the part count.
+7. If the required number of parts is at most `k`, the candidate is feasible; move `high` down to search for a smaller answer.
+8. If it needs more than `k` parts, move `low` up.
+9. When `low == high`, that value is the minimum feasible maximum sum.
+
 ### Java code
 
-```java
-class Solution {
 
-    public int splitArray(int[] nums, int k) {
 
         int low = 0;
         int high = 0;
