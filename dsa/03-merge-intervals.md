@@ -63,11 +63,20 @@ For every next interval:
 
 ## Approach 1: Built-in Sorting + Merge
 
+### Step-by-step implementation
+
+1. Create a `List<int[]>` to store the merged intervals because the final number of intervals is not known in advance.
+2. Sort the input intervals by their start value in ascending order.
+3. Initialize `start` and `end` from the first interval.
+4. Traverse the sorted intervals starting at index 1.
+5. If the next interval starts at or before `end`, it overlaps; extend the current end with `Math.max(end, intervals[i][1])`.
+6. Otherwise, add the completed current interval to the answer list, then initialize `start` and `end` from the next interval.
+7. After the loop, add the final pending interval because no later interval remains to trigger the `else` block.
+8. Convert the list to `int[][]` using `toArray` and return it.
+
 ### Java code
 
-```java
-class Solution {
-    public int[][] merge(int[][] intervals) {
+
 
         List<int[]> ans = new ArrayList<>();
 
@@ -186,12 +195,20 @@ The merging logic is unchanged. Only replace Java's built-in sorting with our ow
 
 We use **Lomuto partition**, selecting the last interval's starting value as the pivot. When swapping, swap complete `int[]` rows so that each start and end stay together.
 
+### Step-by-step implementation
+
+1. Implement QuickSort to sort the interval rows by their start values.
+2. In `quickSort`, partition the current range and recursively sort the left and right ranges around the pivot.
+3. In `partition`, choose the last interval's start value as the pivot.
+4. Scan the range and move intervals whose start is less than or equal to the pivot to the left side.
+5. Swap complete `int[]` rows, not individual start/end values, so each interval stays intact.
+6. Place the pivot row at its final sorted position and return that index.
+7. Once sorting is complete, use the same merge procedure as Approach 1: initialize the current interval, merge overlaps, and save completed intervals.
+8. Add the final pending interval and convert the answer list to `int[][]`.
+
 ### Java code
 
-```java
-class Solution {
 
-    public int[][] merge(int[][] intervals) {
 
         List<int[]> ans = new ArrayList<>();
 
